@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211619">
+  <meta name="description" content="Mix your own Bloop. Pick bubble tea, a smoothie, coffee or hot chocolate, then choose your sweetness, ice and extras.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Bloop · Demo</title>
+  <link rel="preload" href="./img/lychee.webp" as="image" fetchpriority="high">
+  <link rel="icon" href="./favicon.svg">
+  <link rel="stylesheet" href="./bloop.css?v=7">
+  <link rel="stylesheet" href="./studio.css?v=5">
+</head>
+<body class="opening">
+  <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="bloop" viewBox="0 0 174 72">
+      <g fill="none" stroke="currentColor" stroke-width="12.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 11V36a13.6 13.6 0 1 0 13.6-13.6C13 22.4 8 28 8 36M48 9V40q0 9 6 9"/>
+        <circle cx="76.5" cy="36" r="13.6"/><circle cx="112.3" cy="36" r="13.6"/>
+        <path d="M135.6 57V36a13.6 13.6 0 1 1 13.6 13.6c-8.6 0-13.6-6-13.6-13.6"/>
+        <path d="M77 59q16 14 34 0" stroke-width="5.6"/>
+      </g>
+      <g fill="currentColor"><circle cx="79" cy="37" r="3.1"/><circle cx="110" cy="37" r="3.1"/></g>
+      <g fill="var(--logo-dot,currentColor)"><circle cx="116.5" cy="6.5" r="6.1"/><circle cx="102.5" cy="10" r="3.4"/></g>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21S2 14 2 7.8C2 2.3 9 1 12 6c3-5 10-3.7 10 1.8C22 14 12 21 12 21Z"/></symbol>
+    <symbol id="dice" viewBox="0 0 24 24"><g transform="rotate(-17 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></g></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7h.1" stroke-width="2.4"/></symbol>
+    <symbol id="gift" viewBox="0 0 24 24"><path d="M4 12v9h16v-9M2 7h20v5H2zm10 0v14M12 7C3 8 4 2 7 2q3 0 5 5c9 1 8-5 5-5q-3 0-5 5Z"/></symbol>
+    <symbol id="delivery" viewBox="0 0 24 24"><path d="M5 18H2V5h13v13H9m6-10h4l3 5v5h-2m-5 0h1"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="boxStatus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="bag" viewBox="0 0 24 24"><path d="M5.5 7h13a1.2 1.2 0 0 1 1.2 1.1L21 19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2L4.3 8a1.2 1.2 0 0 1 1.2-1Z"/><path d="M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-1a7.5 5.5 0 0 1 15 0v1"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M4.5 12h15"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M2 7h4m5 0h11m-20 10h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 2 8M4 4v6h6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3"/></symbol>
+    <symbol id="spark" viewBox="0 0 48 48"><path d="M3 25 11 5m5 27 19-17m-11 27 19-5" stroke-width="5.5"/></symbol>
+  </svg>
+
+  <div id="backdrop" aria-hidden="true"></div>
+  <div class="page">
+    <header>
+      <div class="demo-logo"><button class="brand" data-act="home" aria-label="Bloop"><svg aria-hidden="true"><use href="#bloop"/></svg></button><span class="demo-label"><span lang="en">Demo</span><span lang="uk">Демо</span></span></div>
+      <nav id="categories"></nav>
+      <div class="tools">
+        <button data-act="language" id="language"></button>
+        <button data-act="account" class="track" id="track"></button>
+        <button data-act="cart" class="bag" id="basket"></button>
+        <button data-act="menu" id="hamburger" class="round mobile"></button>
+      </div>
+    </header>
+    <main>
+      <section id="details" aria-live="polite" aria-atomic="true"></section>
+      <div class="stage">
+        <div id="visual">
+          <div class="shadow"></div>
+          <div class="pearls" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div id="scene"></div>
+          <button id="like" class="round" data-act="favorite"></button>
+          <button id="surprise" class="round" data-act="surprise"></button>
+          <button class="round" data-act="zoom" id="enlarge" aria-haspopup="dialog"></button>
+        </div>
+        <div id="flavours" role="group"></div>
+      </div>
+      <button class="customize mobile" data-act="customize"></button>
+      <section id="builder" aria-labelledby="builder-title">
+        <div class="builder-title">
+          <h2 id="builder-title"></h2>
+          <button id="food-small" data-act="info" aria-haspopup="dialog"></button>
+          <button data-act="reset" id="reset"></button>
+          <button data-act="collapse" class="round mobile" id="collapse"></button>
+        </div>
+        <div id="options"></div>
+        <div class="checkout">
+          <div id="quantity"></div>
+          <div class="price mobile"><span id="sum-label"></span><strong id="sum"></strong></div>
+          <button class="buy" data-act="add" id="buy"></button>
+        </div>
+      </section>
+    </main>
+    <footer id="about">
+      <svg class="smile" viewBox="0 0 64 58" fill="currentColor" aria-hidden="true">
+        <circle cx="21" cy="24" r="4.5"/><circle cx="43" cy="24" r="4.5"/>
+        <circle cx="43" cy="9" r="3"/><circle cx="54" cy="5" r="4.5"/>
+        <path d="M8 36Q32 65 56 36" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+      </svg>
+      <p id="brand-copy"></p>
+      <button id="mix" data-act="mix" aria-haspopup="dialog"></button>
+    </footer>
+  </div>
+  <dialog id="photo" aria-labelledby="photo-title">
+    <div class="drawer-header"><h2 id="photo-title"></h2><button class="round" data-act="dismiss" id="dismiss"></button></div>
+    <div class="closeup"></div>
+  </dialog>
+  <dialog id="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <h2 id="drawer-title"></h2><button class="round" data-act="close" id="close"></button>
+    </div>
+    <div id="contents"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script type="application/json" id="catalog">{"brand":"Bloop","sizes":[["S",350,0],["M",500,100],["L",700,150]],"sweetness":[0,25,50,100],"ice":[["Light","Мало"],["Regular","Звичайно"],["Extra","Багато"]],"categories":[["All drinks","Усі напої"],["Bubble tea","Бабл-ті"],["Smoothies","Смузі"],["Coffee","Кава"],["Hot chocolate","Шоколад"]],"extras":{"tapioca":[["Tapioca pearls","Кульки тапіоки"],50],"jelly":[["Lychee jelly","Желе з лічі"],75],"mint":[["Extra mint","Більше м’яти"],25],"cream":[["Whipped cream","Збиті вершки"],75],"fruit":[["Extra blueberries","Більше чорниці"],100],"mango":[["Mango chunks","Шматочки манго"],100],"choc":[["Chocolate drizzle","Шоколадний соус"],50],"cookie":[["Cookie crumble","Крихта печива"],75],"marshmallow":[["Marshmallows","Маршмелоу"],50],"oat":[["Oat milk","Вівсяне молоко"],80]},"drinks":[{"id":"lychee","name":"Lychee Lime","category":1,"price":450,"tagline":["Sweet. Tart. Ice cold.","Солодкий. Кислуватий. Крижаний."],"description":["Lychee tea with lime, mint and popping pearls.","Чай із лічі, лаймом, м’ятою та фруктовими кульками."],"ingredients":[["Lychee","Лічі"],["Lime","Лайм"],["Mint","М’ята"]],"extras":["tapioca","jelly","mint"],"garnish":["lime","mint","fruit","ice"],"palette":["#a32a48","#de485e","#ff9a94","#e4ff71","#6c0b27","#ff9b9e"],"available":true},{"id":"matcha","name":"Matcha Pearl","category":1,"price":525,"tagline":["Earthy. Silky. Cool.","Насичений. Ніжний. Прохолодний."],"description":["Iced matcha with milk and chewy tapioca pearls.","Холодна матча з молоком і кульками тапіоки."],"ingredients":[["Matcha","Матча"],["Milk","Молоко"],["Tapioca","Тапіока"]],"extras":["tapioca","oat","cream"],"garnish":["mint","ice","mint","ice"],"palette":["#294425","#557836","#b9ce7a","#edff97","#183814","#b2d588"],"available":true},{"id":"mango","name":"Mango Sun","category":2,"price":475,"tagline":["Golden. Smooth. Sunny.","Золотавий. Ніжний. Сонячний."],"description":["Mango yogurt smoothie with fresh mango cubes.","Смузі з йогуртом і шматочками стиглого манго."],"ingredients":[["Mango","Манго"],["Yogurt","Йогурт"],["Ice","Лід"]],"extras":["tapioca","cream","mango"],"garnish":["cube","mint","cube","ice"],"palette":["#9e430b","#d4740a","#ffcd5d","#fff3b7","#792d05","#ffca68"],"available":true},{"id":"berry","name":"Berry Cloud","category":2,"price":500,"tagline":["Wild berries. Soft peaks.","Лісові ягоди. Ніжна піна."],"description":["Blueberry and banana topped with whipped cream.","Чорниця й банан під хмаринкою збитих вершків."],"ingredients":[["Blueberry","Чорниця"],["Banana","Банан"],["Cream","Вершки"]],"extras":["tapioca","cream","fruit"],"garnish":["banana","blueberry","blueberry","ice"],"palette":["#472046","#843f7b","#df8ac7","#ffc9ec","#2a0a30","#cb94d6"],"available":true},{"id":"cookie","name":"Cookie Frost","category":3,"price":550,"tagline":["Bold coffee. Cookie crunch.","Міцна кава. Хрустке печиво."],"description":["Iced espresso, milk and chocolate cookie crumbs.","Холодне еспресо з молоком і крихтою печива."],"ingredients":[["Coffee","Кава"],["Cookies","Печиво"],["Milk","Молоко"]],"extras":["cookie","oat","choc"],"garnish":["biscuit","chocolate","biscuit","ice"],"palette":["#29272a","#514a49","#bc9c85","#ffe6c3","#181219","#a29793"],"available":true},{"id":"cocoa","name":"Cocoa Melt","category":4,"price":425,"hot":true,"tagline":["Dark. Rich. Velvety.","Темний. Густий. Оксамитовий."],"description":["Dark chocolate with steamed milk and whipped cream.","Темний шоколад із теплим молоком і збитими вершками."],"ingredients":[["Cocoa","Какао"],["Milk","Молоко"],["Cream","Вершки"]],"extras":["marshmallow","choc","oat"],"garnish":["chocolate","chocolate"],"palette":["#462116","#813e24","#df906c","#ffcc92","#310e06","#bc7754"],"available":true}]}</script>
+  <script src="./studio.js?v=5"></script>
+  <script src="./club.js?v=6"></script>
+  <script src="./bloop.js?v=7"></script>
+</body>
+</html>
