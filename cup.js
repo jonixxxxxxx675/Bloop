@@ -164,9 +164,9 @@ const buildCup=(()=>{
         pull:ease(open/.36),park:ease((open-.33)/.39),
         lower:ease((open-.54)/.36),snap:ease((open-.16)/.23)};
     }
-    function base(c,open){
+    function base(c,open,strawMotion){
       if(open===0){c.drawImage(photo,0,0,1122,1402);return;}
-      const {pull,park,lower}=motion(open);
+      const {pull,park,lower}=motion(strawMotion);
       c.save();c.translate(200,0);
       // Cup body, rear lip and the drink surface revealed when the lid pops off.
       const cut=bottom+1;
@@ -204,7 +204,7 @@ const buildCup=(()=>{
       }
       c.restore();
     }
-    function cover(c,open){
+    function cover(c,open,removed){
       const {lift,slide,snap}=motion(open);
       c.save();c.translate(200,0);
       if(open>0){
@@ -213,12 +213,14 @@ const buildCup=(()=>{
         ellipse(c,cx,lip+14,r-9,24,null,'#fffdf1cd',6);
         ellipse(c,cx,lip+17,r-9,26,null,'#fff9',2);c.restore();
       }
+      if(removed===1){c.restore();return;}
+      const exit=ease(removed);
       c.save();
-      c.translate(cx-488*slide,lip-14*snap-262*lift+39*slide);
+      c.translate(cx-488*slide-370*exit,lip-14*snap-262*lift+39*slide-96*exit);
       c.rotate(-.53*slide-.09*lift);
       c.scale(1-.21*slide,1-.16*slide);
       c.translate(-cx,-lip);
-      c.globalAlpha=.70+.30*snap;
+      c.globalAlpha=(.70+.30*snap)*(1-exit);
       c.drawImage(lid,0,0);
       c.restore();c.restore();
     }

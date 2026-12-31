@@ -3,23 +3,28 @@
 // One reversible track per cup. The opening is shared by all pending additions.
 function createPourTimeline(lidded){
   const layers=new Map();
-  let open=0,hold=0;
+  let straw=0,removed=0,hold=0;
   function tick(dt,instant){
     const waiting=[...layers.values()].some(p=>p.ms<p.duration);
+    const lidTarget=lidded&&layers.has('cream')?1:0;
     if(instant){
-      open=hold=0;
+      straw=hold=0;
+      removed=lidTarget;
       for(const p of layers.values())p.ms=p.duration;
       return false;
     }
-    if(waiting){
+    if(waiting||removed!==lidTarget){
       if(lidded){
-        const rising=Math.min(dt,(1-open)*830);
-        open=Math.min(1,open+rising/830);
+        const rising=Math.min(dt,(1-straw)*830);
+        straw=Math.min(1,straw+rising/830);
         dt-=rising;
-        if(open<.99999)return true;
-        open=1;
+        if(straw<.99999)return true;
+        straw=1;
+        // Move the lifted dome out of view for cream. Only bring it back
+        // after cream is removed and the straw has cleared the rim.
+        removed=lidTarget?Math.min(1,removed+dt/270):Math.max(0,removed-dt/270);
       }
-      hold=lidded?280:90;
+      if(waiting)hold=lidded?280:90;
       for(const p of layers.values()){
         if(p.pending)break;
         p.ms=Math.min(p.duration,p.ms+dt);
@@ -31,10 +36,11 @@ function createPourTimeline(lidded){
     if(!layers.size)hold=0;
     const pause=Math.min(hold,dt);
     hold-=pause;
-    open=Math.max(0,open-(dt-pause)/720);
-    return open>0||hold>0;
+    straw=Math.max(0,straw-(dt-pause)/720);
+    return straw>0||hold>0;
   }
-  return {layers,tick,get open(){return open;}};
+  return {layers,tick,get open(){return removed>0?1:straw;},
+    get straw(){return straw;},get removed(){return removed;}};
 }
 
 // The visible floor differs in each photo. Place the new serving in the gaps
@@ -389,14 +395,15 @@ const sprites=new Map();
     const rim=short?374:glass===glasses.cocoa?345:glass===glasses.berry?425:441;
     if(key==='cream')return (c,ms)=>{
       if(!image.naturalWidth)return;
-      const t=ease(ms/770),w=short?238:302,h=short?176:235;
-      const left=center-w/2,foot=rim+6;
+      const t=ease(ms/770),w=short?211:266,h=short?162:221;
+      const left=center-w/2,foot=rim-6;
       const level=foot-h*t;
-      shade(c,center,foot-7,w*.6*t,32,'#672b1599');
+      shade(c,center,foot-3,w*.54*ease(t*7),17,'#6021108c');
       // Pipe from the base up, in narrowing turns. The cream already dispensed
       // stays on the drink while the moving nozzle traces the next turn.
       c.save();c.beginPath();c.rect(left,level,w,foot-level);c.clip();
-      c.drawImage(image,left,foot-h,w,h);c.restore();
+      // Anchor the last turn at the contact shadow, excluding transparent padding.
+      c.drawImage(image,32,21,288,292,left,foot-h,w,h);c.restore();
       if(ms<940){
         const x=center+Math.sin(6*Math.PI*t)*w*.29*(1-t);
         const end=level+8-240*ease((ms-769)/171);
@@ -541,7 +548,7 @@ const makers={oat:milk,tapioca,jelly,cream:garnish,fruit:garnish,mint:garnish,ma
     function paint(){
       const open=track.open;
       c.clearRect(-gutter,-headroom,w,h);
-      if(assembly)assembly.base(c,open);
+      if(assembly)assembly.base(c,open,track.straw);
       for(const key of Object.keys(makers)){
         const part=layers.get(key);
         if(!part||!part.ms||part.pending)continue;
@@ -552,7 +559,7 @@ const makers={oat:milk,tapioca,jelly,cream:garnish,fruit:garnish,mint:garnish,ma
         part.draw(c,part.ms);
         c.restore();
       }
-      if(assembly)assembly.cover(c,open);
+      if(assembly)assembly.cover(c,open,track.removed);
     }
     function run(now){
       frame=0;
