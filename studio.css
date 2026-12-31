@@ -20,8 +20,13 @@
 }
 .tastes{position:absolute;inset:0;pointer-events:none}
 .tastes canvas{position:absolute;bottom:0;left:0;width:100%;height:auto;pointer-events:none}
-.tastes [data-effect=choc]{z-index:2}
-.tastes [data-effect=marshmallow]{z-index:3}
+.assembled>img:first-child{visibility:hidden}
+.garnish,.pearls{transition:opacity .28s ease}
+.stage:has(.unsealed) .garnish,.stage:has(.unsealed) .pearls{opacity:.08!important}
+@media(min-width:940px) and (prefers-reduced-motion:no-preference){
+  .rig{transition:transform .28s ease,scale .4s ease,translate .4s ease}
+  .stage:has(.unsealed) .rig{scale:.93;translate:0 3%}
+}
 .splash{position:absolute;inset:24% -5% 0;opacity:0;pointer-events:none;
   background:center bottom / contain no-repeat url('./img/splash.webp');mix-blend-mode:screen;transform-origin:50% 85%}
 .arriving .splash{animation:pour .84s cubic-bezier(.22,.74,.34,1) both}

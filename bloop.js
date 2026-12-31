@@ -123,11 +123,13 @@ async function enlarge(){
   const photo=$('#photo'), shot=activeShot;
   if(!shot?.isConnected || $('dialog[open]'))return;
   const cup=shot.querySelector('.cup').cloneNode(true);
-  syncPour(cup,order.extra,true);
+  cup.classList.remove('assembled','unsealed','pouring');
+  cup.querySelector('.tastes').replaceChildren();
   const closeup=$('.closeup');
   closeup.replaceChildren(cup);
   const ready=await imageReady(cup.querySelector('img'));
   if(!ready || shot!==activeShot || cup!==closeup.firstElementChild || $('dialog[open]'))return;
+  syncPour(cup,order.extra,true);
   $('#photo-title').textContent=item().name;
   photo.showModal();
 }
