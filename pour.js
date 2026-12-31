@@ -94,7 +94,7 @@ const syncPour=(()=>{
     mango:{mouth:[536,364],liquid:[272,843,512,1180,84,86],milk:[255,237,196]},
     matcha:{mouth:[518,330],liquid:[275,853,505,1100,76,71],milk:[255,248,203]}
   };
-  const time={oat:2250,choc:1640,marshmallow:1370,cookie:1390,tapioca:2250,jelly:1300,mint:900,cream:960,fruit:1120,mango:1120};
+  const time={oat:2250,choc:1640,marshmallow:1370,cookie:1390,tapioca:2250,jelly:1300,mint:900,cream:1440,fruit:1120,mango:1120};
   const W=1122,H=1402,headroom=235;
   const clamp=x=>Math.max(0,Math.min(x,1));
   const ease=x=>clamp(x)**2*(3-2*clamp(x));
@@ -384,55 +384,124 @@ const syncPour=(()=>{
       }
     };
   }
-const sprites=new Map();
-  function garnish(glass,key){
-    const art={fruit:'img/blueberry',mango:'img/cube',mint:'img/mint',cream:'toppings/cream'};
+  const sprites=new Map();
+  // Projected x, y and nozzle radius for the 36 Blender extrusion frames.
+  const spout=[
+    [305,348,66],[237,336,68],[171,331,68],[126,332,67],[110,334,64],[119,336,62],
+    [149,343,62],[201,352,64],[268,352,66],[326,338,67],[361,320,65],[371,306,62],
+    [354,294,60],[309,281,61],[248,274,63],[192,276,65],[152,277,64],[134,270,62],
+    [152,261,59],[200,257,59],[252,254,62],[299,246,64],[334,237,62],[337,229,59],
+    [305,213,57],[263,193,58],[221,184,61],[185,187,62],[178,187,59],[194,184,56],
+    [221,181,56],[254,168,57],[276,141,51],[282,116,40],[293,92,26],[297,62,12],
+    [287,46,0]
+  ];
+  const pipeMs=1200;
+  function whipped(image,cup){
+    const id=cup.dataset.base;
+    const [center,lip,width]=({
+      mango:[563,446,507],berry:[549,431,496],matcha:[559,450,528],
+      lychee:[554,377,430],cookie:[556,454,510],cocoa:[536,345,480]
+    })[id];
+    // Match the glass perspective. The lowest turn tucks behind the near rim.
+    const left=center-width/2,foot=lip+53,h=width*.8;
+    const scale=width/500;
+    const tint=({mango:'#ffab22',matcha:'#91b23e',berry:'#c05586'})[id]||'#efa85d';
+    const layer=document.createElement('canvas');
+    layer.width=600;layer.height=480;
+    const ctx=layer.getContext('2d');
+    const light=ctx.createLinearGradient(0,0,0,480);
+    light.addColorStop(0,'#fff8e824');light.addColorStop(.52,'#fffbe900');
+    light.addColorStop(.82,tint+'12');light.addColorStop(1,tint+'47');
+    let cached=-1;
+    function frame(n){
+      if(n===cached)return;
+      ctx.clearRect(0,0,600,480);
+      if(n===36)ctx.drawImage(image,0,1152,600,480,0,0,600,480);
+      else ctx.drawImage(image,(n-1)%6*240,Math.floor((n-1)/6)*192,240,192,0,0,600,480);
+      ctx.save();
+      ctx.globalCompositeOperation='source-atop';
+      ctx.fillStyle=light;ctx.fillRect(0,0,600,480);
+      if(id==='matcha'){
+        // Match the fine dusting on the existing matcha folds.
+        let seed=783;
+        const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+        for(let i=0;i<680;i++){
+          const x=random()*600,y=50+random()*422;
+          if(Math.sin(x*.018+y*.043)>.35)continue;
+          ctx.fillStyle=i%3?'#59600fa8':'#7b842bcc';
+          ctx.fillRect(x,y,1+random()*3,1+random()*2);
+        }
+      }
+      ctx.restore();
+      cached=n;
+    }
+    return (c,ms)=>{
+      if(!image.naturalWidth)return;
+      const t=clamp(ms/pipeMs)*36,n=Math.round(t);
+      if(n){
+        frame(n);
+        c.save();c.beginPath();
+        c.moveTo(left,lip+22);c.quadraticCurveTo(center,lip+54,left+width,lip+22);
+        c.lineTo(left+width,foot-h);c.lineTo(left,foot-h);c.closePath();c.clip();
+        c.globalAlpha=ease(n/8);
+        shade(c,center+8,lip+19,width*.48,44,'#4e1f12bf');
+        c.globalAlpha=1;
+        c.drawImage(layer,left,foot-h,width,h);
+        c.restore();
+      }
+      if(ms>=pipeMs+210)return;
+      const i=Math.min(35,Math.floor(t));
+      const [x,y,r]=spout[i].map((v,k)=>mix(v,spout[i+1][k],t-i));
+      const lift=ease((ms-pipeMs)/210);
+      const tongue=Math.max(.08,r/66);
+      c.save();
+      c.translate(left+x*scale,foot+(y-400)*scale-235*lift);
+      c.scale(scale,scale);c.rotate(-.07);
+      c.globalAlpha=ease(ms/88)*(1-lift);
+      // The fluted strand narrows as pressure is released.
+      const paste=c.createLinearGradient(-48*tongue,0,47*tongue,0);
+      ['#b79b80','#fff7e2','#e1cbb1','#fffdf8','#ebd6bc','#fff5dc','#ba977d']
+        .forEach((col,j)=>paste.addColorStop(j/6,col));
+      c.fillStyle=paste;
+      c.beginPath();c.moveTo(-32,-76);c.lineTo(-45*tongue,-8);
+      c.bezierCurveTo(-47*tongue,3,-23*tongue,26*tongue,0,27*tongue);
+      c.quadraticCurveTo(45*tongue,22*tongue,46*tongue,-7);
+      c.lineTo(32,-76);c.closePath();c.fill();
+      c.translate(0,-70);
+      const steel=c.createLinearGradient(-72,0,72,0);
+      ['#51443e','#eae5dd','#fff','#aa9f92','#5c5148','#e7e2dc','#675d55']
+        .forEach((col,j)=>steel.addColorStop(j/6,col));
+      c.fillStyle=steel;
+      c.beginPath();c.moveTo(-72,-780);c.lineTo(-72,-137);
+      for(let j=0;j<=10;j++)c.lineTo(-36+j*7.2,j%2?-13:0);
+      c.lineTo(72,-137);c.lineTo(72,-780);c.closePath();c.fill();
+      c.fillStyle='#5044389c';c.fillRect(-73,-138,146,7);
+      c.fillStyle='#fff9';c.fillRect(-73,-141,146,3);
+      c.restore();
+    };
+  }
+
+  function garnish(glass,key,cup){
+    const art={fruit:'img/blueberry',mango:'img/cube',mint:'img/mint',cream:'toppings/swirl'};
     if(!sprites.has(key)){
       const image=new Image();image.src='./'+art[key]+'.webp';sprites.set(key,image);
     }
     const image=sprites.get(key),short=glass===glasses.lychee;
     const center=glass===glasses.cocoa?536:563;
     const rim=short?374:glass===glasses.cocoa?345:glass===glasses.berry?425:441;
-    if(key==='cream')return (c,ms)=>{
-      if(!image.naturalWidth)return;
-      const t=ease(ms/770),w=short?211:266,h=short?162:221;
-      const left=center-w/2,foot=rim-6;
-      const level=foot-h*t;
-      shade(c,center,foot-3,w*.54*ease(t*7),17,'#6021108c');
-      // Pipe from the base up, in narrowing turns. The cream already dispensed
-      // stays on the drink while the moving nozzle traces the next turn.
-      c.save();c.beginPath();c.rect(left,level,w,foot-level);c.clip();
-      // Anchor the last turn at the contact shadow, excluding transparent padding.
-      c.drawImage(image,32,21,288,292,left,foot-h,w,h);c.restore();
-      if(ms<940){
-        const x=center+Math.sin(6*Math.PI*t)*w*.29*(1-t);
-        const end=level+8-240*ease((ms-769)/171);
-        c.save();c.globalAlpha=ease(ms/95)*(1-ease((ms-770)/170));
-        const nozzle=-88;
-        c.translate(x,end);
-        const steel=c.createLinearGradient(-53,0,52,0);
-        ['#453d3c','#e6e1d9','#fffefa','#9f9391','#5d5552','#e1dfde','#736967']
-          .forEach((col,i)=>steel.addColorStop(i/6,col));
-        const paste=new Path2D('M0 -88 C2 -27 12 -23 0 0');
-        c.lineCap='round';
-        line(c,paste,'#d2b699',42);line(c,paste,'#fff7e2',36);
-        line(c,paste,'#fffdf9',16);
-        ellipse(c,0,0,26,12,'#fff9ee');
-        c.translate(0,nozzle);c.rotate(-.07);
-        c.fillStyle=steel;
-        c.beginPath();c.moveTo(-55,-780);c.lineTo(-55,-130);c.lineTo(-23,0);
-        c.lineTo(23,0);c.lineTo(55,-130);c.lineTo(55,-780);c.fill();
-        c.fillStyle='#5044389c';c.fillRect(-56,-132,112,7);
-        c.fillStyle='#fff9';c.fillRect(-56,-135,112,3);
-        c.restore();
-      }
-    };
+    if(key==='cream')return whipped(image,cup);
     const mint=key==='mint';
     const points=mint?[[-63,-1,136,-1.34],[20,5,129,-.37]]:
       [[137,2,103,.2],[-142,4,91,-.26],[-47,-66,88,-.8],[29,7,99,.75],[83,-85,74,-.41]];
-    return (c,ms)=>{
+    const onCream=[[-162,-54,85],[138,-63,93],[-61,-109,80],
+      [key==='fruit'?58:6,-19,94],[27,-173,73]];
+    return (c,ms,creamMs)=>{
       if(!image.naturalWidth)return;
+      const rise=mint?0:ease(creamMs/pipeMs);
       points.forEach(([x,y,w,rotation],i)=>{
+        x=mix(x,onCream[i][0],rise);
+        y=mix(y,onCream[i][1],rise);
+        w=mix(w,onCream[i][2],rise);
         const local=ms-100*i;
         const t=clamp(local/505),settle=clamp((local-505)/200);
         if(!t)return;
@@ -556,7 +625,8 @@ const makers={oat:milk,tapioca,jelly,cream:garnish,fruit:garnish,mint:garnish,ma
         if(assembly&&open<1&&key!=='oat'&&key!=='jelly'&&key!=='tapioca'){
           c.translate(200,0);c.clip(assembly.interior);c.translate(-200,0);
         }
-        part.draw(c,part.ms);
+        part.draw(c,part.ms,layers.get('cream')?.ms||0);
+        if(key==='cream'&&assembly)assembly.front(c,part.ms);
         c.restore();
       }
       if(assembly)assembly.cover(c,open,track.removed);
@@ -586,7 +656,7 @@ const makers={oat:milk,tapioca,jelly,cream:garnish,fruit:garnish,mint:garnish,ma
         if(wanted===layers.has(key))continue;
         changed=true;
         if(!wanted){layers.delete(key);continue;}
-        const lead=({oat:1410,cream:880,tapioca:1220,jelly:420})[key]??370;
+        const lead=({oat:1410,cream:1370,tapioca:1220,jelly:420})[key]??370;
         const part={draw:makers[key](glass,key,cup),ms:0,duration:time[key],lead,pending:false};
         layers.set(key,part);
         const img=sprites.get(key);

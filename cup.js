@@ -11,16 +11,19 @@ const buildCup=(()=>{
     },
     matcha:{
       shell:[363,295,168,450,511],tube:[587,18,62,.326,375],
+      front:'M43 213Q101 196 163 226C230 237 258 238 340 234Q406 227 493 218L550 223L536 248L51 248Z',
       filling:'M75 451Q78 431 113 430Q117 401 152 400Q145 365 199 356Q210 324 247 322Q257 294 299 288L256 241Q304 208 350 264Q336 223 356 210L365 222Q384 200 411 194Q409 230 392 261L409 242Q434 247 464 272L496 318Q580 331 586 390Q610 390 634 449L650 463',
       neck:'#b7c976'
     },
     mango:{
       shell:[364,285,191,446,507],tube:[527,23,73,.306,363],
+      front:'M52 230Q87 211 135 212L141 164Q144 157 166 157L199 160L232 188L233 194Q214 200 185 229C248 231 320 257 409 225L398 218L426 186L448 182L493 215L498 229Q516 225 547 238L51 242Z',
       filling:'M84 450L127 432L136 409L191 367L204 374L238 354L248 311L267 307L315 278L364 310L386 286L413 285L466 308L490 334L505 341L530 333L564 371L591 405L612 451',
       neck:'#ffb834'
     },
     berry:{
       shell:[355,276,155,431,491],tube:[517,14,74,.263,363],
+      front:'M77 221Q111 194 168 208L241 217C223 170 286 139 324 175Q341 194 333 218Q368 216 409 206Q445 215 508 219L508 225L80 225Z',
       filling:'M93 436Q113 399 155 381Q127 350 180 317Q203 297 231 314Q239 292 285 268L255 244Q271 215 332 237L352 229L361 236Q380 212 407 217L398 248L416 260Q456 251 486 296L515 318L526 355Q562 346 577 390Q584 401 569 426L619 440',
       neck:'#e6abcb'
     },
@@ -154,6 +157,7 @@ const buildCup=(()=>{
     const straw=tubeTexture(photo,profile.tube);
     const cream=new Path2D(profile.filling+' L'+(cx+r-19)+' '+(lip+30)+' L'+(cx-r+19)+' '+(lip+30)+' Z');
     const interior=domePath(cx,r-9,top+9,lip-6);
+    const garnish=profile.front&&new Path2D(profile.front);
     const filling=surface(720,bottom+4,c=>{
       c.save();c.clip(cream);c.drawImage(photo,-200,0,1122,1402);c.restore();
       c.save();c.clip(interior);
@@ -204,14 +208,29 @@ const buildCup=(()=>{
       }
       c.restore();
     }
+    // Fruit on the near side of the glass cuts into the lowest turn of cream.
+    function front(c,ms){
+      if(!garnish)return;
+      c.save();c.translate(260,210);
+      const shift=ease(ms/420)*18;
+      c.translate(0,shift);
+      c.globalAlpha=ease(ms/240);
+      c.fillStyle='#62290d52';c.shadowColor='#492107ad';c.shadowBlur=6;
+      c.shadowOffsetY=-1;c.shadowOffsetX=3;
+      c.fill(garnish);c.shadowColor='transparent';
+      c.clip(garnish);c.drawImage(photo,-260,-210,1122,1402);
+      c.restore();
+    }
     function cover(c,open,removed){
       const {lift,slide,snap}=motion(open);
       c.save();c.translate(200,0);
       if(open>0){
         c.save();c.beginPath();c.rect(0,lip+13,720,70);c.clip();
-        ellipse(c,cx,lip+16,r-9,24,null,'#69443399',9);
-        ellipse(c,cx,lip+14,r-9,24,null,'#fffdf1cd',6);
-        ellipse(c,cx,lip+17,r-9,26,null,'#fff9',2);c.restore();
+        const rim=gradient(c,cx-r,0,cx+r,0,[[0,'#fff9'],[.11,'#fff'],[.28,'#fff6'],
+          [.39,'#fffff8ef'],[.78,'#fff7'],[.92,'#fffaef'],[1,'#fff8']]);
+        ellipse(c,cx,lip+19,r-9,25,null,'#5625096e',13);
+        ellipse(c,cx,lip+15,r-9,25,null,rim,8);
+        ellipse(c,cx,lip+20,r-9,26,null,'#fff9',2);c.restore();
       }
       if(removed===1){c.restore();return;}
       const exit=ease(removed);
@@ -224,6 +243,6 @@ const buildCup=(()=>{
       c.drawImage(lid,0,0);
       c.restore();c.restore();
     }
-    return {base,cover,interior};
+    return {base,cover,front,interior};
   };
 })();

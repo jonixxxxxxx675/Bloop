@@ -19,6 +19,9 @@ let lang = query.get('lang')==='uk'?1:query.get('lang')==='en'?0:load('language'
 const t = pair => pair[lang];
 const base = i => ({i, size:0, sweet:2, ice:1, extra:[], quantity:1});
 let order = sample ? {...base(3), size:1, extra:['tapioca'], quantity:2} : base(Math.max(0,initial));
+if(query.get('extra')==='cream'&&drinks[initial]?.extras.includes('cream')){
+  order={...base(initial),extra:['cream']};
+}
 let filter=0, editing=null, toastTimer;
 function validRow(o) {
   return o && Number.isInteger(o.i) && drinks[o.i] &&
