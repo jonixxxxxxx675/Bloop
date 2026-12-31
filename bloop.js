@@ -1,4 +1,6 @@
 const {brand,sizes,sweetness,ice,categories,extras,drinks}=JSON.parse(document.getElementById("catalog").textContent);
+const titleOf=d=>d.name;
+const picture=(d,small=false)=>'./img/'+d.id+(small?'-sm':'')+'.webp';
 const soldOut=()=>t(['Sold out','Немає в наявності']);
 const $ = selector => document.querySelector(selector);
 const icon = id => `<svg aria-hidden="true" class="icon"><use href="#${id}"/></svg>`;
@@ -13,7 +15,7 @@ function load(key, fallback) {
 const query = new URLSearchParams(location.search);
 const initial=drinks.findIndex(d=>d.id===(query.get('drink')||location.hash.slice(1)));
 const sample=initial===3;
-let lang = load('language',0) === 1 ? 1 : 0;
+let lang = query.get('lang')==='uk'?1:query.get('lang')==='en'?0:load('language',0)===1?1:0;
 const t = pair => pair[lang];
 const base = i => ({i, size:0, sweet:2, ice:1, extra:[], quantity:1});
 let order = sample ? {...base(3), size:1, extra:['tapioca'], quantity:2} : base(Math.max(0,initial));
@@ -90,7 +92,7 @@ async function renderScene(animate=false, direction=1) {
     </svg>
     ${d.garnish.map((image,i)=>`<img class="garnish g${i}" alt="" src="./img/${image}.webp" draggable="false">`).join('')}
     <div class="splash" aria-hidden="true"></div>
-    <div class="rig"><div class="cup ${d.id}">
+    <div class="rig"><div class="cup ${d.id}" data-base="${d.id}">
       <img alt="${d.name}" src="./img/${d.id}.webp" width="1122" height="1402" draggable="false" fetchpriority="high">
       <div class="tastes" aria-hidden="true"></div><i class="glint"></i>
       <svg class="print" viewBox="0 0 174 72" aria-hidden="true"><use href="#bloop"/></svg>
@@ -114,12 +116,14 @@ async function renderScene(animate=false, direction=1) {
   if(animate && scene.firstElementChild && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     next.classList.add('arriving');
   scene.replaceChildren(next);
+  styleCup(next.querySelector('.cup'));
   $('#enlarge').disabled=false;
 }
 async function enlarge(){
   const photo=$('#photo'), shot=activeShot;
   if(!shot?.isConnected || $('dialog[open]'))return;
   const cup=shot.querySelector('.cup').cloneNode(true);
+  syncPour(cup,order.extra,true);
   const closeup=$('.closeup');
   closeup.replaceChildren(cup);
   const ready=await imageReady(cup.querySelector('img'));
@@ -522,7 +526,7 @@ function placeCheckout(){
 }
 placeCheckout();
 mobile.addEventListener('change',placeCheckout);
-document.body.classList.toggle('expanded',sample);
+document.body.classList.toggle('expanded',sample||query.get('mix')==='1');
 render();
 setupMotion();
 if(query.get('profile')==='1')openDrawer('account');

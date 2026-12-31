@@ -13,25 +13,15 @@
   background-size:125% 100%;background-position:calc(50% + 3 * var(--shine-x,0%)) 0;transition:background-position .32s}
 .cocoa .glint{left:23%;width:50%;top:32%}
 #photo .glint{display:none}
-#photo .tastes img{animation:none}
+
 @media(hover:none),(pointer:coarse){
   .rig{transform:none;transition:none}
   .glint{display:none}
 }
 .tastes{position:absolute;inset:0;pointer-events:none}
-.tastes img{position:absolute;height:auto;aspect-ratio:auto;width:24%;object-fit:contain;filter:drop-shadow(0 3px 2px #30110032);
-  animation:garnish-in .4s ease-out both}
-.tastes [data-key=tapioca]{left:35%;width:30%;bottom:10%;opacity:.8}
-.tastes [data-key=jelly]{left:35%;bottom:24%;width:29%;opacity:.8}
-.tastes [data-key=mint]{left:32%;width:23%;top:9%;rotate:-18deg}
-.tastes [data-key=cream]{left:31%;width:36%;top:9%}
-.tastes [data-key=fruit],.tastes [data-key=mango]{left:50%;top:19%;width:20%;z-index:1}
-.tastes [data-key=oat]{left:30%;width:40%;top:58%;opacity:.91}
-.tastes [data-key=choc]{left:31%;top:16%;width:37%;opacity:.91}
-.tastes [data-key=cookie]{left:29%;width:22%;top:18%;rotate:-15deg;z-index:1}
-.tastes [data-key=marshmallow]{top:15%;left:47%;width:24%;z-index:1}
-.cocoa .tastes [data-key=choc]{left:29%;top:4%;width:36%}
-.cocoa .tastes [data-key=oat]{left:27%}
+.tastes canvas{position:absolute;bottom:0;left:0;width:100%;height:auto;pointer-events:none}
+.tastes [data-effect=choc]{z-index:2}
+.tastes [data-effect=marshmallow]{z-index:3}
 .splash{position:absolute;inset:24% -5% 0;opacity:0;pointer-events:none;
   background:center bottom / contain no-repeat url('./img/splash.webp');mix-blend-mode:screen;transform-origin:50% 85%}
 .arriving .splash{animation:pour .84s cubic-bezier(.22,.74,.34,1) both}
@@ -40,7 +30,7 @@
   32%{opacity:.82;transform:scale(.98,.87) rotate(-5deg)}
   100%{opacity:0;transform:scale(1.15,1.08) rotate(6deg)}
 }
-@keyframes garnish-in{from{opacity:0;transform:translateY(-13%) scale(.6)}}
+
 @keyframes loft{from{translate:0 -4%;rotate:-9deg}to{translate:0 6%;rotate:13deg}}
 @keyframes bubble{0%,100%{transform:translateY(0)}50%{transform:translateY(-70%)}}
 @keyframes pop-logo{0%{transform:rotate(-12deg) scale(.73)}60%{transform:rotate(0) scale(1.08)}100%{transform:rotate(-5deg) scale(1)}}
@@ -208,4 +198,43 @@
   .stamps .icon{width:13px;height:13px}
   .rewards{padding:14px 10px}
   #drawer h2{font-size:1.32rem}
+}
+
+.tagline,.description,.ingredients span,#brand-copy,.menu-intro,.short-name,#contents b{overflow-wrap:anywhere}
+#mix{max-width:32%}
+.expanded .short-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buy span{overflow-wrap:anywhere}
+
+/* Enlarge the pour briefly without moving the controls under the user's finger. */
+@media(max-width:939px) and (min-height:570px) and (prefers-reduced-motion:no-preference){
+  .expanded .rig{transform-origin:50% 0;transition:scale .35s ease,translate .35s ease}
+  .expanded .stage:has(.pouring) .rig{scale:1.28;translate:0 2%}
+  .expanded .stage:has(.pouring) .cup{pointer-events:none!important}
+  .expanded .stage:has(.pouring) .shadow{opacity:0}
+  .expanded .stage:has(.pouring) .garnish{opacity:.45}
+  .expanded #details,.expanded .builder-title h2,.expanded #food-small{transition:opacity .25s ease}
+  .expanded main:has(.pouring) #details{opacity:0}
+}
+@media(max-width:939px) and (min-height:813px) and (prefers-reduced-motion:no-preference){
+  .expanded .stage:has(.pouring) .rig{scale:1.32;translate:0 -1%}
+  .expanded .stage:has(.cocoa.pouring) .rig{scale:1.43;translate:0 -6%}
+  .expanded .stage:has(.pouring[data-size="2"]) .rig{scale:1.23}
+}
+@media(max-width:939px) and (min-height:570px) and (max-height:812px) and (prefers-reduced-motion:no-preference){
+  .expanded main:has(.pouring) .builder-title h2,.expanded main:has(.pouring) #food-small{opacity:0;pointer-events:none}
+  .expanded main:has(.pouring) #food-small:focus-visible{opacity:1}
+  .expanded .stage:has(.pouring[data-size="2"]) .rig{scale:1.2}
+}
+.brand img{width:100%;height:auto;aspect-ratio:174/72;object-fit:contain}
+.brand{white-space:normal;overflow-wrap:anywhere;line-height:1.04}
+.cup img.logo-art{width:31%;height:auto;aspect-ratio:174/72;object-fit:contain}
+.contact{display:block;font:500 .9rem/1.5 Inter,sans-serif;overflow-wrap:anywhere;margin-top:.4rem}
+.ingredients{flex-wrap:wrap}
+.add-ons:has(label:nth-of-type(5)){max-height:190px;overflow-y:auto;scrollbar-width:thin}
+#flavours:has(button:nth-child(3):last-child){justify-content:center;gap:12px}
+@media(max-width:939px){
+  #flavours{justify-content:center;gap:.45%}
+  #flavours button[data-act=select]{width:12.9%}
+  .expanded .add-ons:has(label:nth-of-type(5)){max-height:none;overflow:visible}
+  .expanded #enlarge{display:flex;bottom:8%;right:auto;left:2%}
 }
